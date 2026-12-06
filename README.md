@@ -1,53 +1,80 @@
-# Caturza Financing Statement
+# Fincat — Caturza Financing Statement
 
-A fully functioning, dependency-free personal finance web app for tracking monthly income and expenses, reviewing an annual dashboard, and downloading monthly PDF financial statements.
+Fincat is a personal finance application for tracking income, expenses, monthly balances and annual financial performance in Philippine pesos (PHP).
 
-## Launch it
+## Choose an application mode
 
-**Option A (simplest):** double-click `index.html` to open it in a modern browser. For the most reliable data persistence across browsers, use Option B.
+| Mode | Interface | Storage |
+|---|---|---|
+| Standalone | Root HTML, CSS and JavaScript | Browser localStorage |
+| Full stack | React, TypeScript and Vite | Spring Boot REST API with H2 or PostgreSQL |
 
-**Option B (recommended):** from the project folder run:
+These modes have separate data stores. They do not automatically synchronize.
 
-```bash
+## Standalone quick start
+
+From the repository root:
+
+```sh
 python -m http.server 5500
 ```
 
-Then visit **http://localhost:5500**. If Python is not installed, use **VS Code → Live Server** to serve the folder.
+Open http://localhost:5500. The standalone version works without a backend or external packages. It includes annual and monthly reports, transaction editing, CSV/PDF downloads and JSON backup/restore. Browser data is device- and origin-specific; export a backup before clearing it.
 
-No npm install, database, internet connection, paid service, or external library is required.
+## Full-stack quick start
 
-## Features
+Requirements: JDK 21, Maven, Node.js and npm.
 
-- Dashboard for any year: yearly income, expenses, balance, savings rate.
-- Interactive SVG charts: income vs expenses by month, monthly net chart, and category doughnut. Click a chart month to open it.
-- Twelve independent month pages with precise monthly income / expenses / remaining balance.
-- Add, edit, delete, filter, and search transactions. Bills include Water, BOHECO electricity, Wi-Fi, LPG, rent, etc.
-- **Download PDF Statement** on every monthly page (automatically generated, even with zero transactions): monthly totals, categories, individual transactions, and multi-page reports for larger ledgers.
-- Download a CSV transaction spreadsheet for any month.
-- Switch years to retain separate financial histories.
-- Export/import JSON backups for all years; optional demo data and reset actions.
-- Mobile responsive sidebar, accessible buttons, offline functionality, no dependencies.
+Terminal 1:
 
-## How calculations work
+```sh
+cd backend
+mvn spring-boot:run
+```
 
-- Monthly income = sum of entries marked Income within the selected month and year.
-- Monthly expenses = sum of entries marked Expense within the selected month and year.
-- Monthly remaining balance = monthly income − monthly expenses.
-- Annual values are based on all 12 months in the currently selected year.
-- Savings rate = (annual income − annual expenses) / annual income × 100 (0% when there is no income).
-- Each month is calculated **independently**; prior month net balances are not carried forward.
-- Money uses the Philippine peso (PHP); exported PDFs use `PHP` text for reliable font support.
+Terminal 2:
 
-## Privacy and backup
+```sh
+cd frontend
+npm ci
+npm run dev
+```
 
-Data is stored in the browser's `localStorage` on **that device and browser only**. There is **no server, cloud sync, automatic encrypted backup, account login, or bank integration**. Do not rely on browser storage as your only copy of important financial data: use **Backup & settings → Download JSON** regularly. Clearing browser data or switching devices/browsers may remove your entries. Restoring a JSON backup replaces all current entries (with confirmation).
+Open http://localhost:5173. Check the API at http://localhost:8080/api/health. The default backend uses persistent H2 under the backend working directory. For PostgreSQL, see [local development](docs/LOCAL_DEVELOPMENT.md).
 
-## Project structure
+The full-stack implementation includes transaction CRUD, annual and monthly API summaries, interactive charts and server-generated monthly PDF reports. CSV/JSON backup parity is not yet established in the React application.
 
-- `index.html` — navigation, app container, controls, dialogs.
-- `styles.css` — responsive blue/navy theme and layouts.
-- `app.js` — entries, validation, storage, calculations, interactive charts, CSV, JSON, PDF generation.
+## Financial calculations
 
-## Future full-stack upgrade
+- Monthly income and expenses are sums of transactions within the selected calendar month and year.
+- Monthly net balance = income minus expenses; previous months are not carried forward.
+- Annual totals aggregate the selected year's 12 months.
+- Savings rate = net balance divided by income × 100, or zero when income is zero.
+- Negative net balances are valid. Amounts are expressed in PHP.
 
-The next stage can use React + TypeScript + Vite, Java + Spring Boot (Controller–Service–Repository), Spring Security, PostgreSQL and deployment. Add accounts, encrypted backups, multi-device sync, and automated monthly exports when the backend is introduced. The current version deliberately needs no backend so you can use and test it immediately.
+## Repository layout
+
+- `index.html`, `styles.css`, `app.js`: standalone application.
+- `frontend/`: React application and typed API client.
+- `backend/`: Java 21 Spring Boot API, persistence, arithmetic and PDF services.
+- `compose.yaml`: local PostgreSQL service.
+- `ACCEPTANCE_TESTS.md`: manual regression checklist.
+
+## Validation
+
+```sh
+cd backend
+mvn test
+```
+
+```sh
+cd frontend
+npm ci
+npm run typecheck
+npm run build
+```
+
+## Privacy and deployment
+
+The current full-stack API has no authentication or per-user access control. Do not expose it publicly or enter sensitive financial records into an internet-accessible deployment. Keep database and browser backups secure; the standalone JSON export is not encrypted.
+
