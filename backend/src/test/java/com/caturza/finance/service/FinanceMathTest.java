@@ -45,4 +45,27 @@ class FinanceMathTest {
         var sum = FinanceMath.summarize(2026, 1, List.of(entry(1, EntryType.EXPENSE, "Bills", "500.00")));
         assertEquals(0, sum.savingsRate().signum());
     }
+    @Test void equalCategoryTotalsUseAlphabeticalOrder() {
+        var sum = FinanceMath.summarize(2026, 1, List.of(
+            entry(1, EntryType.EXPENSE, "Water", "100.00"),
+            entry(1, EntryType.EXPENSE, "Bills", "100.00")));
+        assertEquals(List.of("Bills", "Water"), sum.expenseCategories().stream()
+            .map(c -> c.category()).toList());
+    }
+
+    @Test void differentYearsDoNotMix() {
+        var other = entry(1, EntryType.INCOME, "Salary", "900.00");
+        other.setDate(LocalDate.of(2025, 1, 10));
+        var sum = FinanceMath.summarize(2026, null, List.of(other,
+            entry(1, EntryType.INCOME, "Salary", "100.00")));
+        assertEquals(new BigDecimal("100.00"), sum.netBalance());
+    }
+
+    @Test void fractionalAmountsRemainExact() {
+        var sum = FinanceMath.summarize(2026, 1, List.of(
+            entry(1, EntryType.INCOME, "Salary", "0.30"),
+            entry(1, EntryType.EXPENSE, "Bills", "0.10"),
+            entry(1, EntryType.EXPENSE, "Bills", "0.20")));
+        assertEquals(new BigDecimal("0.00"), sum.netBalance());
+    }
 }
