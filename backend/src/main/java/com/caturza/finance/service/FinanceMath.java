@@ -30,7 +30,8 @@ public final class FinanceMath {
                 Collectors.reducing(ZERO, FinanceEntry::getAmount, BigDecimal::add)));
         List<CategoryTotal> categories = categoryMap.entrySet().stream()
             .map(e -> new CategoryTotal(e.getKey(), e.getValue()))
-            .sorted(Comparator.comparing(CategoryTotal::total).reversed())
+            .sorted(Comparator.comparing(CategoryTotal::total).reversed()
+                .thenComparing(CategoryTotal::category))
             .toList();
         List<MonthSummary> months = new ArrayList<>();
         if (month == null) {

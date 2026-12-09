@@ -7,3 +7,10 @@
 .idea/
 .vscode/
 *.iml
+
+# Local overrides and database artifacts
+**/.env.*
+!**/.env.example
+*.mv.db
+*.trace.db
+*.log
